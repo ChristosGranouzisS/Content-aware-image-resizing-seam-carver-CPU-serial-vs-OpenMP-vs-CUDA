@@ -26,7 +26,7 @@ Each vertical seam removal consists of four phases:
 ## Implementation Details
 
 * **CPU (`seamcarver.h`):** Uses direct row-pointer arithmetic and double-buffered `std::memcpy` row shifts. In the OpenMP pass, `#pragma omp parallel for schedule(static)` parallelizes both the energy map computation and seam removal across all available threads, while keeping the row-dependent DP pass sequential to avoid per-row thread-barrier overhead.
-* **CUDA (`cuda_seamcarver.cu`):** Keeps the image resident in GPU VRAM for the entire carving loop (one `HostToDevice` transfer at the start, one `DeviceToHost` transfer at the end) using four custom kernels:
+* **CUDA (`seamcarver_cuda.cu`):** Keeps the image resident in GPU VRAM for the entire carving loop (one `HostToDevice` transfer at the start, one `DeviceToHost` transfer at the end) using four custom kernels:
   * `compute_energy_kernel`: 2D grid (`16x16` thread blocks), one thread per pixel.
   * `build_dp_row_kernel`: 1D grid (`256` threads/block), launched sequentially per row.
   * `find_seam_kernel`: Single-thread GPU backtracking (`<<<1, 1>>>`) to avoid copying the DP table back to host RAM.
